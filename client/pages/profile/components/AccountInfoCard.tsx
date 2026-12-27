@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Divider, Chip, Progress } from "@heroui/react";
+import { Card, CardBody, CardHeader, Divider, Chip } from "@heroui/react";
 import { Locale } from "../../../methods/locale";
 import { money } from "../../../methods/money";
 
@@ -6,17 +6,13 @@ export default function AccountInfoCard({
     account,
     weeklyUsage,
     balance,
-    weeklyLimit,
 }: {
     account: { name: string; email: string; is_admin: number };
     weeklyUsage?: number;
     balance?: number;
-    weeklyLimit?: number;
 }) {
     const locale = Locale("ProfilePage");
-    const usage = weeklyUsage ?? 0;
-    const limit = weeklyLimit || 0;
-    const progressPercent = limit > 0 ? Math.min((usage / limit) * 100, 100) : 0;
+    const usageLocale = Locale("UsagePage");
 
     return (
         <Card>
@@ -43,17 +39,9 @@ export default function AccountInfoCard({
                     <div className="w-full md:w-48 flex flex-col items-center justify-center md:pl-6">
                         <span className="text-sm text-gray-500 mb-1 ml-2">{locale.Balance}</span>
                         <span className="text-2xl font-bold text-primary">{money(balance || 0)}</span>
-                        <div className="mt-3 w-full">
-                            <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                <span>{locale.WeeklyUsage}</span>
-                                <span>{money(usage, 3)} / {money(limit)}</span>
-                            </div>
-                            <Progress
-                                aria-label="Weekly usage"
-                                size="sm"
-                                value={progressPercent}
-                                color={progressPercent >= 100 ? "danger" : progressPercent >= 80 ? "warning" : "primary"}
-                            />
+                        <div className="mt-3 w-full flex justify-between text-xs text-gray-500">
+                            <span>{usageLocale.Last7Days}</span>
+                            <span>{money(weeklyUsage ?? 0, 3)}</span>
                         </div>
                     </div>
                 </div>

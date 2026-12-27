@@ -261,10 +261,9 @@ func (a *App) accountProfile(c *httpx.Ctx) (any, error) {
 		return nil, err
 	}
 	return map[string]any{
-		"account":      account.DTO(),
-		"weeklyUsage":  store.Round6(weeklyUsage),
-		"balance":      account.Balance,
-		"weekly_limit": service.WeeklyLimit(a.Settings),
+		"account":     account.DTO(),
+		"weeklyUsage": store.Round6(weeklyUsage),
+		"balance":     account.Balance,
 	}, nil
 }
 

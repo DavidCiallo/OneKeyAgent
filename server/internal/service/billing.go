@@ -124,26 +124,6 @@ func ModelPrices(db *sql.DB, alias string) (input, cache, output float64, err er
 	return 0, 0, 0, nil
 }
 
-// WeeklySpending — the trailing 7-day spend used by the weekly limit gate.
-//
-// Sums 60m buckets, not the retired 1d rollup: the daily bucket was written at
-// insert time and could only answer "the day containing that row", so a window
-// that starts mid-day (as this one does) was approximated. Hourly rows carry
-// the real timestamp, so the cutoff is exact. (The original TS version summed
-// every granularity for an account, triple-counting each dollar.)
-func WeeklySpending(db *sql.DB, accountID string) (float64, error) {
-	since := store.Now() - 7*86_400_000
-	gran := "60m"
-	total, err := store.BucketSumCost(db, accountID, &gran, since, false)
-	if err != nil {
-		return 0, err
-	}
-	return store.Round6(total), nil
-}
-
-// WeeklyLimit — the cap on trailing 7-day spend, in the money unit (CNY).
-func WeeklyLimit(s *Settings) float64 { return positiveSetting(s, "weekly_limit", 720) }
-
 // USDCNYRate — CNY per USD, an admin setting. The topup path divides a CNY
 // credit by it to open the invoice in USDT; the money conversion uses it once.
 func USDCNYRate(s *Settings) float64 { return positiveSetting(s, "usd_cny_rate", 6.7) }
@@ -156,23 +136,14 @@ func positiveSetting(s *Settings, key string, def float64) float64 {
 	return v
 }
 
-// Preflight — gate before an upstream call. This is the piece the TS server
-// was missing: cost was only settled after the response, so streaming
-// requests could always overdraw.
-func Preflight(db *sql.DB, accountID string, weeklyLimit float64) error {
+// Preflight rejects accounts without a positive balance before streaming upstream.
+func Preflight(db *sql.DB, accountID string) error {
 	balance, err := store.AccountGetBalance(db, accountID)
 	if err != nil {
 		return err
 	}
 	if balance <= 0 {
 		return fmt.Errorf("429 Insufficient balance")
-	}
-	weekly, err := WeeklySpending(db, accountID)
-	if err != nil {
-		return err
-	}
-	if weekly > weeklyLimit {
-		return fmt.Errorf("429 Weekly spending limit reached")
 	}
 	return nil
 }

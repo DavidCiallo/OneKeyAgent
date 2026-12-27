@@ -884,22 +884,7 @@ func (s *Server) ChatCompletionsAt(body map[string]any, accountID, endpoint stri
 		cachedInput := service.ExtractCachedTokens(usage)
 		cost := service.CalculateCost(rawInput, cachedInput, rawOutput, inputPrice, cachePrice, outputPrice)
 
-		// Same gates as TS deductBalance — applied before the response is sent.
-		weekly, err := service.WeeklySpending(s.DB, accountID)
-		if err != nil {
-			return nil, err
-		}
-		if weekly+cost > service.WeeklyLimit(s.Settings) {
-			s.audit(auditRecord{
-				AccountID: accountID, AccountName: acctName, ModelAlias: alias,
-				ProviderID: provider.ID, ProviderName: provider.Name, ApiType: provider.ApiTypeStr(),
-				Endpoint: endpoint, StatusCode: 429, DurationMs: elapsedMs(started),
-				InputTokens: rawInput, CachedInput: cachedInput, OutputTokens: rawOutput, Cost: cost,
-				Err:        "429 Weekly spending limit reached",
-				RawRequest: rawBody,
-			})
-			return nil, fmt.Errorf("429 Weekly spending limit reached")
-		}
+		// Check that the account can cover the actual cost before responding.
 		balance, err := store.AccountGetBalance(s.DB, accountID)
 		if err != nil {
 			return nil, err
@@ -957,7 +942,7 @@ func (s *Server) StartStream(body map[string]any, accountID string) (*StreamPipe
 func (s *Server) StartStreamAt(body map[string]any, accountID, endpoint string) (*StreamPipeline, error) {
 	// Preflight: reject overdrawn accounts before any upstream call — the fix
 	// for the TS behavior where streams always completed and billed after.
-	if err := service.Preflight(s.DB, accountID, service.WeeklyLimit(s.Settings)); err != nil {
+	if err := service.Preflight(s.DB, accountID); err != nil {
 		alias, _ := body["model"].(string)
 		s.auditReject(accountID, alias, endpoint, true, 429, err, body)
 		return nil, err

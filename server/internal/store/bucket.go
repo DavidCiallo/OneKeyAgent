@@ -157,9 +157,8 @@ func BucketLogUsage(db *sql.DB, u BucketLogInput) error {
 	return tx.Commit()
 }
 
-// bucketTTLs — retention per granularity. 60m keeps 400 days so the year view
-// and the weekly spending gate (which now sums 60m) are both covered; there is
-// no 1d bucket to fall back on for long ranges any more.
+// bucketTTLs — retention per granularity. 60m keeps 400 days for long-range
+// usage views; there is no 1d bucket to fall back on.
 var bucketTTLs = [][2]any{{"1m", int64(7 * 86_400_000)}, {"60m", int64(400 * 86_400_000)}}
 
 // PurgeExpiredBuckets drops buckets past their granularity's retention.
@@ -194,7 +193,7 @@ func StartMaintenance(db *sql.DB) {
 	}()
 }
 
-// BucketSumCost — weekly spend / profile weekly usage.
+// BucketSumCost — usage cost over a time window.
 // byCreateTime=true filters create_time >= since (JSONL `sum` semantics);
 // false filters bucket_time >= since.
 func BucketSumCost(db *sql.DB, accountID string, granularity *string, since int64, byCreateTime bool) (float64, error) {

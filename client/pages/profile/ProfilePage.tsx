@@ -15,7 +15,6 @@ export default function ProfilePage() {
     const [account, setAccount] = useState<AccountDTO | null>(null);
     const [balance, setBalance] = useState(0);
     const [weeklyUsage, setWeeklyUsage] = useState(0);
-    const [weeklyLimit, setWeeklyLimit] = useState(0);
     const [models, setModels] = useState<{ id: string; input_price: number; cache_price: number; output_price: number }[]>([]);
     const [regenerating, setRegenerating] = useState(false);
     const { isOpen: isConfirmOpen, onOpen: onConfirmOpen, onClose: onConfirmClose, onOpenChange: onConfirmChange } = useDisclosure();
@@ -26,7 +25,6 @@ export default function ProfilePage() {
             setAccount(res.data.account);
             setBalance(res.data.balance ?? 0);
             setWeeklyUsage(res.data.weeklyUsage ?? 0);
-            setWeeklyLimit(res.data.weekly_limit ?? 0);
         }
     }, []);
 
@@ -85,7 +83,7 @@ export default function ProfilePage() {
             <Header name={menuLocale.Profile} />
             <div className="flex-1 overflow-y-auto p-6">
                 <div className="max-w-2xl mx-auto space-y-6">
-                    <AccountInfoCard account={account} weeklyUsage={weeklyUsage} balance={balance} weeklyLimit={weeklyLimit} />
+                    <AccountInfoCard account={account} weeklyUsage={weeklyUsage} balance={balance} />
                     <ApiKeyCard
                         api_key={account.api_key}
                         regenerating={regenerating}

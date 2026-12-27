@@ -42,7 +42,6 @@ var settingKeys = [][2]string{
 	{"fallback_model_alias", "FALLBACK_MODEL_ALIAS"},
 	{"show_home_page", "SHOW_HOME_PAGE"},
 	{"routing_timezone", "ROUTING_TIMEZONE"},
-	{"weekly_limit", "WEEKLY_LIMIT"},
 	{"usd_cny_rate", "USD_CNY_RATE"},
 }
 
@@ -52,7 +51,6 @@ var settingDefaults = map[string]string{
 	"fallback_model_alias": "",
 	"show_home_page":       "1",
 	"routing_timezone":     DefaultRoutingTimezone,
-	"weekly_limit":         "720",
 	"usd_cny_rate":         "6.7",
 }
 

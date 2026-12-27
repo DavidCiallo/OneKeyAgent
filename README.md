@@ -13,7 +13,7 @@ OneKey Agent is a self-hosted AI gateway that routes requests across multiple mo
 | 🔄 **Auto Failover** | Multiple providers under one model alias with priority tiers; automatic fallback on network/HTTP errors |
 | 🔀 **Multi-Protocol** | Native OpenAI format + Anthropic `/v1/messages` compatibility; transparent conversion between OpenAI / Anthropic / Gemini protocols |
 | 🎯 **OpenAI Compatible** | Drop-in replacement for `/chat/completions`, `/completions`, `/models`; SSE streaming supported |
-| 💰 **Billing & Quotas** | Per-alias pricing (input / cached / output), account balance deduction, weekly spending limit |
+| 💰 **Balance-Based Billing** | Per-alias pricing (input / cached / output), automatic deduction from the account balance |
 | 🧠 **Thinking Support** | Upstream thinking mode, reasoning effort, and cached reasoning replay over SSE |
 | 📊 **Usage Analytics** | Token & cost tracking by account, model alias & provider, pre-aggregated into minute/hour/day buckets; visual charts |
 | 👥 **Multi-Tenant RBAC** | Role-based access control with admin & regular user roles; public/private model visibility |

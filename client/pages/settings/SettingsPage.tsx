@@ -19,7 +19,6 @@ const FIELD_LABELS: Record<string, string> = {
     fallback_model_alias: "Fallback Model Alias",
     show_home_page: "Show Home Page",
     routing_timezone: "Routing Timezone",
-    weekly_limit: "Weekly Spending Limit (CNY)",
     usd_cny_rate: "USD → CNY Rate (topup invoice)",
 };
 

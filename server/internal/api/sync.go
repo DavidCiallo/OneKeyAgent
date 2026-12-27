@@ -42,12 +42,8 @@ var syncTables = []struct {
 	{table: "account_group_member", key: "account_group_members"},
 	{table: "settings", key: "settings"},
 	{table: "gift_card", key: "gift_cards"},
-	// Hourly rows for the last eight days, not the whole table. 1m buckets are
-	// the dense ones (they are most of the payload) and exist only for seven
-	// days; the money path a replica has to get right — the weekly limit gate in
-	// service.WeeklySpending — sums 60m rows over a trailing week, so eight days
-	// covers every row it reads with an hour to spare. Admin usage queries are
-	// forwarded to the main database anyway.
+	// Keep recent hourly usage in the snapshot without shipping the whole
+	// table or the dense 1m buckets. Admin usage queries go to the main node.
 	{table: "usage_bucket", key: "usage_buckets", window: "granularity = '60m' AND bucket_time >= ?", days: 8},
 	{table: "transaction", key: "transactions"},
 }
