@@ -114,6 +114,7 @@ func (a *App) Routes() *http.ServeMux {
 		{"/api/usage/stats", a.wrap(a.usageStats)},
 		{"/api/usage/sessions", a.wrap(a.usageSessions)},
 		{"/api/usage/yearly", a.wrap(a.usageYearly)},
+		{"/api/usage/backfill", a.wrap(a.usageBackfill)},
 		{"/api/usage/stats/batch", a.wrap(a.usageStatsBatch)},
 		// audit
 		{"/api/audit/list", a.wrap(a.auditList)},

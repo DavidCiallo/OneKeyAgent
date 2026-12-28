@@ -115,3 +115,52 @@ func TestUsageYearlyWindowAndAccountScope(t *testing.T) {
 		t.Fatalf("unauthenticated report returned status %d", recorder.Code)
 	}
 }
+
+func TestUsageYearlyPrefersArchivedDailyOverOverlappingHourly(t *testing.T) {
+	db, err := store.Open(filepath.ToSlash(filepath.Join(t.TempDir(), "usage-daily.sqlite")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	cryptox.Init()
+	loc := store.SetStatsLocation(service.DefaultRoutingTimezone)
+	t.Cleanup(func() { store.SetStatsLocation("") })
+	year := time.Now().In(loc).Year() - 1
+	day := time.Date(year, time.January, 1, 0, 0, 0, 0, loc)
+	if _, err := store.GenericInsert(db, "account", map[string]any{
+		"id": "member", "email": "member@example.test", "is_admin": 0,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for index, row := range []map[string]any{
+		{"id": "hourly", "account_id": "member", "model_alias": "hourly", "granularity": "60m",
+			"bucket_time": day.Add(2 * time.Hour).UnixMilli(), "request_count": 4, "input_tokens": 80, "output_tokens": 20},
+		{"id": "daily", "account_id": "member", "model_alias": "daily", "granularity": "1d",
+			"bucket_time": day.UnixMilli(), "request_count": 7, "input_tokens": 50,
+			"cached_input_tokens": 10, "output_tokens": 10},
+	} {
+		if _, err := store.GenericInsert(db, "usage_bucket", row); err != nil {
+			t.Fatalf("insert row %d: %v", index, err)
+		}
+	}
+	app := &App{DB: db, deployedAt: time.Now()}
+	if err := app.warmYearlyUsage(day.Add(48 * time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "/api/usage/yearly", strings.NewReader(fmt.Sprintf(`{"year":%d}`, year)))
+	request.Header.Set("Token", service.GenLoginToken("member@example.test"))
+	recorder := httptest.NewRecorder()
+	app.Routes().ServeHTTP(recorder, request)
+	var reply struct {
+		Success bool              `json:"success"`
+		Data    yearlyUsageReport `json:"data"`
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &reply); err != nil || !reply.Success {
+		t.Fatalf("report request failed: %v, %s", err, recorder.Body.String())
+	}
+	report := reply.Data
+	if report.Requests != 7 || report.Tokens != 60 || report.CachedTokens != 10 ||
+		report.Months[0].Requests != 7 || report.ModelCount != 1 || report.TopModels[0].Alias != "daily" {
+		t.Fatalf("daily archive did not supersede overlapping hourly rows: %+v", report)
+	}
+}

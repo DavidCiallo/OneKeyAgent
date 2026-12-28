@@ -189,11 +189,8 @@ func aggregateYearlyUsage(a *App, filter store.BucketFilter, year, currentYear i
 	}
 	daily := make(map[string]yearlyUsageDay)
 	models := make(map[string]yearlyUsageAmount)
-	_, err := store.BucketEach(a.DB, filter, func(bucket *store.UsageBucket) bool {
-		if bucket.RequestCount <= 0 {
-			return true
-		}
-		date := time.UnixMilli(bucket.BucketTime).In(loc)
+	dailyAccounts := make(map[string]struct{})
+	addBucket := func(bucket *store.UsageBucket, date time.Time) {
 		tokens := bucket.InputTokens + bucket.OutputTokens
 		report.Tokens += tokens
 		report.Requests += bucket.RequestCount
@@ -217,10 +214,33 @@ func aggregateYearlyUsage(a *App, filter store.BucketFilter, year, currentYear i
 		model.Tokens += tokens
 		model.Requests += bucket.RequestCount
 		models[bucket.ModelAlias] = model
-		return true
-	})
-	if err != nil {
-		return nil, err
+	}
+	// Historical daily rollups are authoritative for an account-day. Newer
+	// data has only hourly buckets, so those days fall through to the second
+	// pass. This also avoids counting a day twice when an archive retained both
+	// its old daily aggregate and the hourly rows it summarised.
+	for _, granularity := range []string{"1d", "60m"} {
+		sourceFilter := filter
+		sourceFilter.Granularity = &granularity
+		_, err := store.BucketEach(a.DB, sourceFilter, func(bucket *store.UsageBucket) bool {
+			if bucket.RequestCount <= 0 {
+				return true
+			}
+			date := time.UnixMilli(bucket.BucketTime).In(loc)
+			accountDay := bucket.AccountID + "\x00" + date.Format(time.DateOnly)
+			if granularity == "60m" {
+				if _, covered := dailyAccounts[accountDay]; covered {
+					return true
+				}
+			} else {
+				dailyAccounts[accountDay] = struct{}{}
+			}
+			addBucket(bucket, date)
+			return true
+		})
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if len(daily) == 0 {
