@@ -90,6 +90,12 @@ API 接受 `since` 与 `until`（毫秒时间戳，`until` 为开区间、可省
 由 `client/methods/timezone.ts` 完成，`server/check_date_range.py` 会拿它与 Go 的
 时钟在 5 个时区 × 12 个日期（含两次 DST 切换）上逐一对齐。
 
+## 年度用量回顾
+
+主节点启动一分钟后顺序汇总部署当年的各账号年报及全站年报。结果保存在进程内存中，普通账号读取自己的年报，管理员读取全站年报。从节点的年报请求由主节点处理。未预计算的年份和新账号在首次打开时生成，年报快照保留到服务重启。
+
+通过原有 Docker Compose 部署时，在项目根目录执行 `docker compose up -d --build` 后即可从「用量 → Year in Usage」打开。第六页可保存带 EHEX 标志的 PNG。页脚时间是返回该年报的服务进程启动时间。
+
 ## 数据迁移（JSONL → SQLite）
 
 ```bash

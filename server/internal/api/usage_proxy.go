@@ -80,7 +80,7 @@ func (a *App) shouldProxyUsage(c *httpx.Ctx) bool {
 // forwardUsage replays the current request against the main database and returns
 // the parsed { success, data } envelope's data. The path is taken from the
 // request itself so every /api/usage/* route (list, stats, stats/batch,
-// sessions) shares this one implementation.
+// sessions, yearly) shares this one implementation.
 func (a *App) forwardUsage(c *httpx.Ctx) (any, error) {
 	base := a.Syncer.MainURL()
 	target := base + c.R.URL.Path
@@ -93,8 +93,8 @@ func (a *App) forwardUsage(c *httpx.Ctx) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("usage proxy: %w", err)
 	}
-	// The main database authenticates the forwarded query as the same account,
-	// so an admin keeps the same view they would have on the main panel.
+	// The main database authenticates the forwarded query as the same account
+	// and enforces the caller's scope.
 	req.Header.Set("token", c.Auth)
 	if ct := c.R.Header.Get("Content-Type"); ct != "" {
 		req.Header.Set("Content-Type", ct)

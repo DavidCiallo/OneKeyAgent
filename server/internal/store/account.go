@@ -16,18 +16,18 @@ var ErrNotFound = errors.New("not found")
 const accountCols = "id,name,email,password,api_key,is_admin,tg_chat_id,last_daily_time,balance,create_time,update_time,delete_time"
 
 type Account struct {
-	ID            string   `json:"id"`
-	Name          string   `json:"name"`
-	Email         string   `json:"email"`
-	Password      string   `json:"password"`
-	ApiKey        string   `json:"api_key"`
-	IsAdmin       int64    `json:"is_admin"`
-	TgChatID      *string  `json:"tg_chat_id"`
-	LastDailyTime *int64   `json:"last_daily_time"`
-	Balance       float64  `json:"balance"`
-	CreateTime    int64    `json:"create_time"`
-	UpdateTime    *int64   `json:"update_time"`
-	DeleteTime    *int64   `json:"delete_time"`
+	ID            string  `json:"id"`
+	Name          string  `json:"name"`
+	Email         string  `json:"email"`
+	Password      string  `json:"password"`
+	ApiKey        string  `json:"api_key"`
+	IsAdmin       int64   `json:"is_admin"`
+	TgChatID      *string `json:"tg_chat_id"`
+	LastDailyTime *int64  `json:"last_daily_time"`
+	Balance       float64 `json:"balance"`
+	CreateTime    int64   `json:"create_time"`
+	UpdateTime    *int64  `json:"update_time"`
+	DeleteTime    *int64  `json:"delete_time"`
 }
 
 func scanAccount(row interface{ Scan(...any) error }) (*Account, error) {
@@ -65,6 +65,23 @@ func AccountFindByEmail(db *sql.DB, email string, ignoreDelete bool) (*Account, 
 func AccountFindOne(db *sql.DB, id string) (*Account, error) {
 	return scanAccount(db.QueryRow(
 		"SELECT "+accountCols+" FROM account WHERE id = ? AND delete_time IS NULL", id))
+}
+
+func AccountActiveIDs(db *sql.DB) ([]string, error) {
+	rows, err := db.Query("SELECT id FROM account WHERE delete_time IS NULL ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
 }
 
 func AccountFindByApiKey(db *sql.DB, key string) (*Account, error) {
@@ -230,19 +247,19 @@ func AccountAddBalance(db *sql.DB, id string, delta float64) error {
 
 // Column whitelist per table — only these keys may be written dynamically.
 var updatable = map[string][]string{
-	"account":  {"name", "email", "password", "api_key", "is_admin", "tg_chat_id", "last_daily_time", "balance"},
-	"model":    {"alias", "input_price", "cache_price", "output_price", "is_public"},
-	"provider": {"model_alias", "priority", "name", "base_url", "model", "api_key", "auth_type", "api_type", "proxy_url", "supports_thinking", "supports_reasoning_effort", "replay_reasoning", "enable_search", "extra_json", "prompt_replace", "enabled", "max_context", "chunk_delay_ms", "active_from", "active_to"},
-	"role":     {"name", "type"},
-	"settings": {"key", "value"},
-	"gift_card": {"code", "token_amount", "status", "redeemed_by", "redeemed_at"},
-	"account_role": {"account_id", "role_id"},
-	"account_group": {"name", "remark"},
+	"account":              {"name", "email", "password", "api_key", "is_admin", "tg_chat_id", "last_daily_time", "balance"},
+	"model":                {"alias", "input_price", "cache_price", "output_price", "is_public"},
+	"provider":             {"model_alias", "priority", "name", "base_url", "model", "api_key", "auth_type", "api_type", "proxy_url", "supports_thinking", "supports_reasoning_effort", "replay_reasoning", "enable_search", "extra_json", "prompt_replace", "enabled", "max_context", "chunk_delay_ms", "active_from", "active_to"},
+	"role":                 {"name", "type"},
+	"settings":             {"key", "value"},
+	"gift_card":            {"code", "token_amount", "status", "redeemed_by", "redeemed_at"},
+	"account_role":         {"account_id", "role_id"},
+	"account_group":        {"name", "remark"},
 	"account_group_member": {"group_id", "account_id"},
-	"usage_bucket": {"account_id", "model_alias", "provider_id", "bucket_time", "granularity", "input_tokens", "cached_input_tokens", "output_tokens", "cost", "request_count", "duration_ms", "ttft_ms", "ttft_count"},
-	"transaction": {"account_id", "txid", "amount", "confirmations", "status", "payment_id", "type"},
-	"session_reasoning": {"session_key", "tool_call_id", "reasoning_content"},
-	"audit_log": {"ts", "success", "account_id", "account_name", "model_alias", "provider_id", "provider_name", "api_type", "endpoint", "status_code", "duration_ms", "ttft_ms", "input_tokens", "cached_input_tokens", "output_tokens", "cost", "stream", "err", "request_body", "response_body"},
+	"usage_bucket":         {"account_id", "model_alias", "provider_id", "bucket_time", "granularity", "input_tokens", "cached_input_tokens", "output_tokens", "cost", "request_count", "duration_ms", "ttft_ms", "ttft_count"},
+	"transaction":          {"account_id", "txid", "amount", "confirmations", "status", "payment_id", "type"},
+	"session_reasoning":    {"session_key", "tool_call_id", "reasoning_content"},
+	"audit_log":            {"ts", "success", "account_id", "account_name", "model_alias", "provider_id", "provider_name", "api_type", "endpoint", "status_code", "duration_ms", "ttft_ms", "input_tokens", "cached_input_tokens", "output_tokens", "cost", "stream", "err", "request_body", "response_body"},
 }
 
 // GenericInsert mirrors the JSONL insert: generates id + timestamps when

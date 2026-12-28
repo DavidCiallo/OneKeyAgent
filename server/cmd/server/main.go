@@ -105,6 +105,7 @@ func main() {
 		app.AI.EnableRequestFiles(requestLogDir(dbPath))
 	}
 
+	app.ScheduleYearlyUsageWarmup()
 	fmt.Printf("\nServer is running at http://localhost:%s\n", port)
 	if err := http.ListenAndServe(":"+port, app.Routes()); err != nil {
 		fmt.Println("Server failed:", err)

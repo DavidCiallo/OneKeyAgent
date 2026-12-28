@@ -220,6 +220,7 @@ func BucketSumCost(db *sql.DB, accountID string, granularity *string, since int6
 type BucketFilter struct {
 	Granularity    *string
 	BucketTimeGte  *int64
+	BucketTimeLt   *int64
 	AccountID      *string
 	ModelAlias     *string
 	CreateTimeGte  *int64
@@ -235,6 +236,10 @@ func BucketEach(db *sql.DB, f BucketFilter, fn func(*UsageBucket) bool) (int, er
 	if f.BucketTimeGte != nil {
 		conds = append(conds, "bucket_time >= ?")
 		args = append(args, *f.BucketTimeGte)
+	}
+	if f.BucketTimeLt != nil {
+		conds = append(conds, "bucket_time < ?")
+		args = append(args, *f.BucketTimeLt)
 	}
 	if f.AccountID != nil {
 		conds = append(conds, "account_id = ?")

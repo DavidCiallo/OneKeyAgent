@@ -22,8 +22,10 @@ type App struct {
 	Settings *service.Settings
 	AI       *ai.Server
 	// Syncer is nil on the main node: a main database has nothing to push.
-	Syncer    *sync.Syncer
-	staticDir string
+	Syncer        *sync.Syncer
+	staticDir     string
+	deployedAt    time.Time
+	yearlyReports yearlyUsageCache
 	// statsLoc mirrors the store's stats clock so a handler can format a label
 	// without re-parsing the setting.
 	statsLoc *time.Location
@@ -31,11 +33,12 @@ type App struct {
 
 func NewApp(db *sql.DB, settings *service.Settings, staticDir string, syncer *sync.Syncer) *App {
 	a := &App{
-		DB:        db,
-		Settings:  settings,
-		AI:        ai.NewServer(db, settings),
-		Syncer:    syncer,
-		staticDir: staticDir,
+		DB:         db,
+		Settings:   settings,
+		AI:         ai.NewServer(db, settings),
+		Syncer:     syncer,
+		staticDir:  staticDir,
+		deployedAt: time.Now(),
 	}
 	a.ApplyStatsTimezone()
 	return a
@@ -110,6 +113,7 @@ func (a *App) Routes() *http.ServeMux {
 		{"/api/usage/list", a.wrap(a.usageList)},
 		{"/api/usage/stats", a.wrap(a.usageStats)},
 		{"/api/usage/sessions", a.wrap(a.usageSessions)},
+		{"/api/usage/yearly", a.wrap(a.usageYearly)},
 		{"/api/usage/stats/batch", a.wrap(a.usageStatsBatch)},
 		// audit
 		{"/api/audit/list", a.wrap(a.auditList)},

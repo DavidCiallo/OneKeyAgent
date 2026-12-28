@@ -207,6 +207,36 @@ export interface UsageSessionTotals {
     totalRequests: number;
 }
 
+export interface YearlyUsageAmount {
+    tokens: number;
+    requests: number;
+}
+
+export interface YearlyUsageTokens {
+    inputTokens: number;
+    cachedTokens: number;
+    outputTokens: number;
+    /** Input for which the imported source did not report a cache split. */
+    untrackedCacheInputTokens?: number;
+}
+
+export interface YearlyUsageDay extends YearlyUsageAmount, YearlyUsageTokens {
+    date: string;
+}
+
+export interface YearlyUsageReport extends YearlyUsageAmount, YearlyUsageTokens {
+    year: number;
+    currentYear: number;
+    scope: "station" | "account";
+    timezone: string;
+    deployedAt?: string;
+    months: YearlyUsageAmount[];
+    days: YearlyUsageDay[];
+    topModels: (YearlyUsageAmount & { alias: string })[];
+    modelCount: number;
+    longestStreak: number;
+}
+
 // --- Batch stats types ---
 
 export class UsageStatsBatchRequest implements BaseRequest {

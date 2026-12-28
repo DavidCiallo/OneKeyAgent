@@ -9,6 +9,7 @@ import { AuthStatus, clearAuthData, getAuthStatus, getDefaultRoute, setUserInfo,
 import ModelPage from "./pages/model/ModelPage";
 import ProviderPage from "./pages/provider/ProviderPage";
 import UsagePage from "./pages/usage/UsagePage";
+import UsageYearPage from "./pages/usage/UsageYearPage";
 import AccountPage from "./pages/account/AccountPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import TermsPage from "./pages/terms/TermsPage";
@@ -56,6 +57,7 @@ const TITLE_MAP: Record<string, string> = {
     "/model": "Model",
     "/provider": "Provider",
     "/usage": "Usage",
+    "/usage/yearly": "Year in Review",
     "/account": "Account",
     "/profile": "Profile",
     "/subscription": "Subscription",
@@ -93,6 +95,7 @@ const AppRoutes = () => {
                 <Route path="/model" element={<ProtectedRoute name="model"><ModelPage /></ProtectedRoute>} />
                 <Route path="/provider" element={<ProtectedRoute name="provider"><ProviderPage /></ProtectedRoute>} />
                 <Route path="/usage" element={<ProtectedRoute name="usage"><UsagePage /></ProtectedRoute>} />
+                <Route path="/usage/yearly" element={<ProtectedRoute name="usage"><UsageYearPage /></ProtectedRoute>} />
                 <Route path="/account" element={<ProtectedRoute name="account"><AccountPage /></ProtectedRoute>} />
                 <Route path="/group" element={<ProtectedRoute name="group"><GroupPage /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute name="profile"><ProfilePage /></ProtectedRoute>} />
