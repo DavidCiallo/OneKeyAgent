@@ -71,6 +71,26 @@ type BucketLogInput struct {
 	TtftMs     int64
 }
 
+// BucketBackfillInput is one historical aggregate row. Unlike a live request,
+// it already carries the totals for its window and may use the legacy 1d
+// granularity.
+type BucketBackfillInput struct {
+	ID                string
+	AccountID         string
+	ModelAlias        string
+	ProviderID        string
+	BucketTime        int64
+	Granularity       string
+	InputTokens       int64
+	CachedInputTokens int64
+	OutputTokens      int64
+	Cost              float64
+	RequestCount      int64
+	DurationMs        int64
+	TtftMs            int64
+	TtftCount         int64
+}
+
 // BucketLogUsage — accumulate one settled request into the 1m/60m/1d windows.
 //
 // Each window is a single INSERT ... ON CONFLICT DO UPDATE, so the counters are
@@ -157,8 +177,77 @@ func BucketLogUsage(db *sql.DB, u BucketLogInput) error {
 	return tx.Commit()
 }
 
+// BackfillUsageBuckets inserts historical aggregates without changing an
+// existing natural window. On a replica the inserted row and its additive
+// outbox delta commit in one transaction, so the existing sync path carries it
+// to the main database. commit=false performs the same work and rolls it back.
+func BackfillUsageBuckets(db *sql.DB, rows []BucketBackfillInput, commit bool) (inserted, existing int, err error) {
+	buffer := OutboxOn() && syncDeltaTables["usage_bucket"]
+	if buffer {
+		outboxSeqMu.Lock()
+		defer outboxSeqMu.Unlock()
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer tx.Rollback()
+	statement, err := tx.Prepare(`INSERT INTO usage_bucket
+		(id, account_id, model_alias, provider_id, bucket_time, granularity,
+		 input_tokens, cached_input_tokens, output_tokens, cost, request_count,
+		 duration_ms, ttft_ms, ttft_count, create_time, update_time, delete_time)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+		ON CONFLICT DO NOTHING`)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer statement.Close()
+
+	now := Now()
+	for _, row := range rows {
+		result, err := statement.Exec(
+			row.ID, row.AccountID, row.ModelAlias, row.ProviderID, row.BucketTime,
+			row.Granularity, row.InputTokens, row.CachedInputTokens, row.OutputTokens,
+			Round6(row.Cost), row.RequestCount, row.DurationMs, row.TtftMs, row.TtftCount, now, now,
+		)
+		if err != nil {
+			return 0, 0, err
+		}
+		affected, err := result.RowsAffected()
+		if err != nil {
+			return 0, 0, err
+		}
+		if affected == 0 {
+			existing++
+			continue
+		}
+		inserted++
+		if buffer {
+			if err := mergeOutboxEntryTx(tx, "usage_bucket",
+				BucketDeltaRowID(row.AccountID, row.ModelAlias, row.ProviderID, row.Granularity, row.BucketTime), "delta",
+				map[string]any{
+					"account_id": row.AccountID, "model_alias": row.ModelAlias, "provider_id": row.ProviderID,
+					"granularity": row.Granularity, "bucket_time": row.BucketTime,
+					"input_tokens": row.InputTokens, "cached_input_tokens": row.CachedInputTokens,
+					"output_tokens": row.OutputTokens, "cost": Round6(row.Cost), "request_count": row.RequestCount,
+					"duration_ms": row.DurationMs, "ttft_ms": row.TtftMs, "ttft_count": row.TtftCount,
+				}, true); err != nil {
+				return 0, 0, err
+			}
+		}
+	}
+	if !commit {
+		return inserted, existing, nil
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, 0, err
+	}
+	return inserted, existing, nil
+}
+
 // bucketTTLs — retention per granularity. 60m keeps 400 days for long-range
-// usage views; there is no 1d bucket to fall back on.
+// usage views. Imported legacy 1d rows are deliberately left alone for the
+// annual report only.
 var bucketTTLs = [][2]any{{"1m", int64(7 * 86_400_000)}, {"60m", int64(400 * 86_400_000)}}
 
 // PurgeExpiredBuckets drops buckets past their granularity's retention.
@@ -218,12 +307,12 @@ func BucketSumCost(db *sql.DB, accountID string, granularity *string, since int6
 
 // BucketFilter — findEach equivalent for stats/sessions aggregation.
 type BucketFilter struct {
-	Granularity    *string
-	BucketTimeGte  *int64
-	BucketTimeLt   *int64
-	AccountID      *string
-	ModelAlias     *string
-	CreateTimeGte  *int64
+	Granularity   *string
+	BucketTimeGte *int64
+	BucketTimeLt  *int64
+	AccountID     *string
+	ModelAlias    *string
+	CreateTimeGte *int64
 }
 
 func BucketEach(db *sql.DB, f BucketFilter, fn func(*UsageBucket) bool) (int, error) {

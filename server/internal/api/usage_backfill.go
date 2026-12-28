@@ -47,12 +47,10 @@ type usageBackfillResult struct {
 // usageBackfill imports historical aggregate rows without touching accounts,
 // balances, providers, or current usage. Rows at or after Before are rejected
 // so an old archive cannot overwrite the period already served by this node.
+// On a replica the rows and their sync deltas commit together.
 func (a *App) usageBackfill(c *httpx.Ctx) (any, error) {
 	if _, err := service.RequireAdmin(a.DB, c.Auth); err != nil {
 		return nil, err
-	}
-	if a.yearlyUsageFromMain() {
-		return nil, fmt.Errorf("usage backfill must run on the main database")
 	}
 	var request usageBackfillRequest
 	if err := json.Unmarshal(c.RawBody, &request); err != nil {
@@ -70,52 +68,25 @@ func (a *App) usageBackfill(c *httpx.Ctx) (any, error) {
 		}
 	}
 
-	tx, err := a.DB.Begin()
-	if err != nil {
-		return nil, err
-	}
-	defer tx.Rollback()
-	statement, err := tx.Prepare(`INSERT INTO usage_bucket
-		(id, account_id, model_alias, provider_id, bucket_time, granularity,
-		 input_tokens, cached_input_tokens, output_tokens, cost, request_count,
-		 duration_ms, ttft_ms, ttft_count, create_time, update_time, delete_time)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
-		ON CONFLICT DO NOTHING`)
-	if err != nil {
-		return nil, err
-	}
-	defer statement.Close()
-
-	result := usageBackfillResult{DryRun: request.DryRun, Rows: len(request.Rows)}
-	now := store.Now()
+	rows := make([]store.BucketBackfillInput, 0, len(request.Rows))
 	for _, row := range request.Rows {
-		execResult, err := statement.Exec(
-			usageBackfillID(row), row.AccountID, row.ModelAlias, row.ProviderID,
-			row.BucketTime, row.Granularity, row.InputTokens, row.CachedInputTokens,
-			row.OutputTokens, store.Round6(row.Cost), row.RequestCount,
-			row.DurationMs, row.TtftMs, row.TtftCount, now, now,
-		)
-		if err != nil {
-			return nil, err
-		}
-		affected, err := execResult.RowsAffected()
-		if err != nil {
-			return nil, err
-		}
-		if affected > 0 {
-			result.Insertable++
-		} else {
-			result.Existing++
-		}
+		rows = append(rows, store.BucketBackfillInput{
+			ID: usageBackfillID(row), AccountID: row.AccountID, ModelAlias: row.ModelAlias,
+			ProviderID: row.ProviderID, BucketTime: row.BucketTime, Granularity: row.Granularity,
+			InputTokens: row.InputTokens, CachedInputTokens: row.CachedInputTokens,
+			OutputTokens: row.OutputTokens, Cost: row.Cost, RequestCount: row.RequestCount,
+			DurationMs: row.DurationMs, TtftMs: row.TtftMs, TtftCount: row.TtftCount,
+		})
 	}
-	if request.DryRun {
-		return result, nil
-	}
-	if err := tx.Commit(); err != nil {
+	inserted, existing, err := store.BackfillUsageBuckets(a.DB, rows, !request.DryRun)
+	if err != nil {
 		return nil, err
 	}
-	result.Committed = true
-	if result.Insertable > 0 {
+	result := usageBackfillResult{
+		DryRun: request.DryRun, Committed: !request.DryRun, Rows: len(request.Rows),
+		Insertable: inserted, Existing: existing,
+	}
+	if result.Committed && result.Insertable > 0 {
 		a.clearYearlyUsageCache()
 	}
 	return result, nil

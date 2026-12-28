@@ -232,6 +232,15 @@ def main():
     result = reply["data"]
     print(json.dumps(result, ensure_ascii=False))
     if args.apply and result.get("committed"):
+        for _ in range(100):
+            flush = post(args.url, token, "/api/sync/flush", {})
+            if not flush.get("success"):
+                raise RuntimeError("the historical rows committed locally, but sync flush failed")
+            status = post(args.url, token, "/api/sync/status", {})
+            if int(status.get("data", {}).get("pending_rows", 0)) == 0:
+                break
+        else:
+            raise RuntimeError("historical rows are still waiting in the sync outbox")
         after = post(args.url, token, "/api/usage/yearly", {}).get("data", {})
         days = after.get("days", [])
         print(json.dumps({
