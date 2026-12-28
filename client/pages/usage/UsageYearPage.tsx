@@ -34,7 +34,7 @@ export default function UsageYearPage() {
             year={year ?? report?.year}
             currentYear={currentYear}
             failed={failed}
-            back={<Link to="/usage">{usageYearCopy.back}</Link>}
+            back={<Link to="/profile">{usageYearCopy.back}</Link>}
             onYearChange={(next) => {
                 setReport(undefined);
                 setFailed(false);

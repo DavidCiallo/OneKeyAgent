@@ -58,6 +58,7 @@ const TITLE_MAP: Record<string, string> = {
     "/provider": "Provider",
     "/usage": "Usage",
     "/usage/yearly": "Year in Review",
+    "/profile/yearly": "Year in Usage",
     "/account": "Account",
     "/profile": "Profile",
     "/subscription": "Subscription",
@@ -95,7 +96,8 @@ const AppRoutes = () => {
                 <Route path="/model" element={<ProtectedRoute name="model"><ModelPage /></ProtectedRoute>} />
                 <Route path="/provider" element={<ProtectedRoute name="provider"><ProviderPage /></ProtectedRoute>} />
                 <Route path="/usage" element={<ProtectedRoute name="usage"><UsagePage /></ProtectedRoute>} />
-                <Route path="/usage/yearly" element={<ProtectedRoute name="usage"><UsageYearPage /></ProtectedRoute>} />
+                <Route path="/usage/yearly" element={<Navigate to="/profile/yearly" replace />} />
+                <Route path="/profile/yearly" element={<ProtectedRoute name="profile"><UsageYearPage /></ProtectedRoute>} />
                 <Route path="/account" element={<ProtectedRoute name="account"><AccountPage /></ProtectedRoute>} />
                 <Route path="/group" element={<ProtectedRoute name="group"><GroupPage /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute name="profile"><ProfilePage /></ProtectedRoute>} />

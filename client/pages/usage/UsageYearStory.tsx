@@ -134,12 +134,13 @@ export function UsageYearStory({ report, year, currentYear, failed, back, onYear
                     <section className="usage-year-cover">
                         <div className="usage-year-cover-copy">
                             <h1><span className="sr-only">{report.year} </span>{copy.title}</h1>
-                            <p>{copy.intro}</p>
                             <button type="button" className="usage-year-primary" onClick={togglePlayback}><FiPlay aria-hidden="true" />{copy.start}</button>
                         </div>
                         <div className="usage-year-digits" aria-hidden="true">
                             {Array.from(String(report.year), (digit, index) => (
-                                <span key={index} style={{ animationDelay: `${100 + index * 75}ms` }}>{digit}</span>
+                                <span className="usage-year-digit" key={index}>
+                                    <span style={{ animationDelay: `${110 + index * 105}ms` }}>{digit}</span>
+                                </span>
                             ))}
                         </div>
                     </section>

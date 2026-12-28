@@ -108,7 +108,7 @@
     letter-spacing: -.07em;
     text-wrap: balance;
 }
-.usage-year-cover p, .usage-year-state p {
+.usage-year-state p {
     color: var(--year-muted);
     margin-top: 18px;
     font-size: clamp(14px, 1.5vw, 17px);
@@ -123,21 +123,47 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -.08em;
 }
-.usage-year-digits > span {
+.usage-year-digit {
+    position: relative;
     display: grid;
     place-items: center;
     min-width: 0;
-    padding-right: .07em;
+    overflow: hidden;
     background: #2947a1;
     color: #fff9e6;
-    animation: usage-year-tile-in 790ms var(--year-ease) both;
+    perspective: 900px;
+    box-shadow: 0 13px 20px -18px #12235e;
+}
+.usage-year-digit::after {
+    position: absolute;
+    z-index: 3;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: #ffffff52;
+    box-shadow: 0 1px 0 #17285d24;
+    pointer-events: none;
+    content: "";
+}
+.usage-year-digit > span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-right: .07em;
+    background: inherit;
+    color: inherit;
+    transform-origin: center top;
+    backface-visibility: hidden;
+    animation: usage-year-calendar-flip 920ms cubic-bezier(.18, .78, .22, 1) both;
 }
 .usage-year-digits > span:nth-child(2) { background: #dce5fc; color: #344c99; }
 .usage-year-digits > span:nth-child(3) { background: #efdc87; color: #273e8d; }
 .usage-year-digits > span:nth-child(4) { background: #afbef1; color: #213c95; }
-@keyframes usage-year-tile-in {
-    from { opacity: 0; clip-path: inset(0 0 80%); translate: 0 9px; }
-    to { opacity: 1; clip-path: inset(0); translate: 0 0; }
+@keyframes usage-year-calendar-flip {
+    0% { opacity: .35; transform: rotateX(-96deg); filter: brightness(.84); }
+    58% { opacity: 1; transform: rotateX(7deg); filter: brightness(1); }
+    80% { transform: rotateX(-2.4deg); }
+    100% { transform: rotateX(0); }
 }
 .usage-year-primary {
     display: inline-flex;
@@ -240,10 +266,12 @@
 }
 .usage-year-treemap-column { display: grid; min-width: 0; min-height: 0; }
 .usage-year-tile {
+    container-name: usage-year-tile;
+    container-type: size;
     min-height: 0;
     min-width: 0;
     box-shadow: inset 0 0 0 1px var(--year-paper);
-    padding: clamp(7px, 1.4vw, 16px);
+    padding: clamp(4px, .9vw, 11px);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -251,8 +279,30 @@
     color: #152249;
 }
 .usage-year-tile[data-light="true"] { color: white; }
-.usage-year-tile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(10px, 1.1vw, 14px); }
-.usage-year-tile b { font-size: clamp(15px, 2.4vw, 35px); letter-spacing: -.05em; }
+.usage-year-tile span {
+    min-width: 0;
+    overflow: hidden;
+    font-size: clamp(10px, 1.1vw, 14px);
+    font-size: clamp(7px, min(7cqh, 15cqw), 13px);
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.usage-year-tile b {
+    display: block;
+    font-size: clamp(15px, 2.4vw, 35px);
+    font-size: clamp(7px, min(18cqh, 30cqw), 37px);
+    line-height: 1;
+    letter-spacing: -.05em;
+    white-space: nowrap;
+}
+@container usage-year-tile (max-height: 62px) {
+    .usage-year-tile span { display: none; }
+    .usage-year-tile b { margin-block: auto; }
+}
+@container usage-year-tile (max-height: 18px) {
+    .usage-year-tile b { display: none; }
+}
 .usage-year-model-key { display: flex; flex-wrap: wrap; gap: 7px 15px; margin-top: 11px; color: var(--year-muted); font-size: 11px; }
 .usage-year-model-key span { display: inline-flex; align-items: center; gap: 5px; }
 .usage-year-model-key i { display: inline-block; flex: 0 0 9px; height: 9px; border: 1px solid #20336a22; }
@@ -352,7 +402,6 @@
     .usage-year-cover h1 { font-size: clamp(37px, 9vw, 62px); }
     .usage-year-digits { justify-self: center; width: min(76vw, 100%, 306px); font-size: clamp(60px, 28vw, 129px); }
     .usage-year-primary { margin-top: 15px; }
-    .usage-year-cover p { margin-top: 12px; }
     .usage-year-split { grid-template-columns: minmax(0, 1fr); gap: 17px; }
     .usage-year-rose-figure { width: min(100%, 335px); }
     .usage-year-number { font-size: clamp(57px, 16vw, 92px); }
@@ -371,7 +420,7 @@
     .usage-year-record { grid-template-columns: 1fr; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .usage-year :is(.usage-year-stage, .usage-year-digits > span, .usage-year-reel-strip, .usage-year-petal,
+    .usage-year :is(.usage-year-stage, .usage-year-digit > span, .usage-year-reel-strip, .usage-year-petal,
         .usage-year-model-figure, .usage-year-treemap, .usage-year-cell,
         .usage-year-record-track span, .usage-year-progress-track > span) { animation: none !important; }
 }

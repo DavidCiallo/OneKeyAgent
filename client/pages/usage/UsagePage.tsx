@@ -1,5 +1,4 @@
 import { Header } from "../../components/header/Header";
-import { Link } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
 import {
     UsageSessionTotals,
@@ -13,7 +12,6 @@ import { useAuth } from "../../methods/auth-context";
 import { UsageSessions } from "./components/UsageSessions";
 import { DateRangePicker, rangeToMs } from "./components/DateRangePicker";
 import { StatsDate, statsToday } from "../../methods/timezone";
-import { usageYearCopy } from "./usageYearCopy";
 
 const GAP_OPTIONS = [
     { value: 1, label: "1min" },
@@ -221,11 +219,6 @@ export default function UsagePage() {
         <div className="max-w-screen flex flex-col min-h-screen">
             <Header name={Locale("Menu").Usage} />
             <div className="p-3 md:p-12 flex flex-col gap-4 flex-1 overflow-auto">
-                <div className="flex justify-end">
-                    <Button as={Link} to="/usage/yearly" color="secondary" variant="flat" size="sm">
-                        {usageYearCopy.title}
-                    </Button>
-                </div>
                 {loading ? (
                     <div className="text-center text-default-400 py-12">{locale.Loading || "Loading..."}</div>
                 ) : (

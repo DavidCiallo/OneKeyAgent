@@ -1,0 +1,192 @@
+.profile-year-banner {
+    --banner-blue: #233e97;
+    --banner-deep: #182b70;
+    --banner-paper: #fffaf0;
+    --banner-yellow: #f0d87f;
+    --banner-coral: #ef876c;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(188px, .68fr);
+    min-height: 252px;
+    padding: 26px 0 26px 28px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: linear-gradient(140deg, #2949a8 0%, var(--banner-blue) 52%, var(--banner-deep) 100%);
+    color: var(--banner-paper);
+    text-decoration: none !important;
+    box-shadow: 0 15px 34px #1b2f741f, inset 0 0 0 1px #ffffff24;
+}
+.profile-year-banner::before {
+    position: absolute;
+    z-index: -1;
+    width: 142px;
+    height: 142px;
+    left: -70px;
+    bottom: -94px;
+    border-radius: 50%;
+    background: var(--banner-coral);
+    content: "";
+}
+.profile-year-banner:focus-visible { outline: 3px solid var(--banner-yellow); outline-offset: 3px; }
+.profile-year-banner-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding-right: 18px;
+}
+.profile-year-banner-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #f6df8b;
+    font-size: 10px;
+    font-weight: 760;
+    letter-spacing: .145em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.profile-year-banner-mark {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+    background: var(--banner-yellow);
+    color: var(--banner-blue);
+}
+.profile-year-banner-mark svg { width: 18px; height: 18px; }
+.profile-year-banner h2 {
+    margin: 19px 0 0;
+    color: var(--banner-paper);
+    font: 820 clamp(35px, 5vw, 47px)/.97 Inter, "Segoe UI", sans-serif;
+    letter-spacing: -.06em;
+}
+.profile-year-banner h2 span { display: block; color: var(--banner-yellow); }
+.profile-year-banner p {
+    max-width: 29em;
+    margin: 12px 0 0;
+    color: #dfe6fb;
+    font-size: 13px;
+    line-height: 1.48;
+}
+.profile-year-banner-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding: 9px 13px 9px 15px;
+    border-radius: 999px;
+    background: var(--banner-paper);
+    color: var(--banner-blue);
+    font-size: 12px;
+    font-weight: 720;
+    line-height: 1;
+    box-shadow: 0 3px 0 #cbb75f;
+}
+.profile-year-banner-action svg { width: 15px; height: 15px; stroke-width: 2.3; }
+.profile-year-banner:hover .profile-year-banner-action { background: var(--banner-yellow); }
+.profile-year-pass {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    margin: 17px 22px 17px 14px;
+    padding: 17px 17px 15px;
+    border-radius: 17px;
+    background: var(--banner-yellow);
+    color: var(--banner-deep);
+    transform: rotate(1.25deg);
+    box-shadow: 9px 10px 0 #101e542e;
+}
+.profile-year-pass::before, .profile-year-pass::after {
+    position: absolute;
+    top: 50%;
+    width: 17px;
+    height: 17px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: var(--banner-blue);
+    content: "";
+}
+.profile-year-pass::before { left: -9px; }
+.profile-year-pass::after { right: -9px; }
+.profile-year-pass-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #263b7b61;
+    font-size: 8px;
+    font-weight: 760;
+    letter-spacing: .11em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.profile-year-pass-year {
+    display: block;
+    margin-block: auto;
+    font: 860 clamp(61px, 8vw, 72px)/.86 Inter, "Segoe UI", sans-serif;
+    letter-spacing: -.075em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.profile-year-pass-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid #263b7b3d;
+}
+.profile-year-pass-stats span { min-width: 0; }
+.profile-year-pass-stats b {
+    display: block;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 820;
+    letter-spacing: -.045em;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.profile-year-pass-stats small {
+    display: block;
+    margin-top: 4px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.profile-year-pass-note {
+    padding-top: 10px;
+    border-top: 1px solid #263b7b3d;
+    font-size: 9px;
+    font-weight: 720;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+@media (max-width: 560px) {
+    .profile-year-banner {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 23px 22px 0;
+    }
+    .profile-year-banner-copy { padding-right: 0; }
+    .profile-year-banner h2 { font-size: 42px; }
+    .profile-year-banner-action { margin-top: 19px; }
+    .profile-year-pass {
+        min-height: 178px;
+        margin: 24px 2px 25px;
+        transform: rotate(.7deg);
+    }
+    .profile-year-pass-year { font-size: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .profile-year-pass { transform: none; }
+}

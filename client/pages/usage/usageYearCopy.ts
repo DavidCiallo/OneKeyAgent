@@ -1,11 +1,10 @@
 export const usageYearCopy = {
     brand: "EHEX",
     title: "Year in Usage",
-    back: "Back to usage",
+    back: "Back to profile",
     station: "Station usage",
     account: "My usage",
     year: "Report year",
-    intro: "A look back at your API relay.",
     start: "Play recap",
     play: "Play recap",
     pause: "Pause recap",

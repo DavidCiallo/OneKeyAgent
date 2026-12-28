@@ -75,8 +75,8 @@ func TestUsageYearlyWindowAndAccountScope(t *testing.T) {
 		year, requests, models int
 	}{
 		{"member", "account", year, 2, 1},
-		{"admin", "station", year, 3, 2},
-		{"admin", "station", year - 2, 0, 0},
+		{"admin", "account", year, 1, 1},
+		{"admin", "account", year - 2, 0, 0},
 	} {
 		req := httptest.NewRequest(http.MethodPost, "/api/usage/yearly", strings.NewReader(fmt.Sprintf(`{"year":%d,"account_ids":["admin"]}`, test.year)))
 		req.Header.Set("Token", service.GenLoginToken(test.id+"@example.test"))
@@ -101,9 +101,16 @@ func TestUsageYearlyWindowAndAccountScope(t *testing.T) {
 			}
 			continue
 		}
+		if test.id == "admin" {
+			if report.Days[0].Date != end.Add(-time.Hour).Format(time.DateOnly) || report.LongestStreak != 1 ||
+				report.Months[11].Requests != 1 || report.TopModels[0].Alias != "beta" {
+				t.Fatalf("admin report included another account: %+v", report)
+			}
+			continue
+		}
 		if report.Days[0].Date != start.Format(time.DateOnly) || report.LongestStreak != 2 ||
 			report.Days[0].InputTokens != 10 || report.Days[0].CachedTokens != 8 || report.Days[0].OutputTokens != 2 ||
-			report.Months[0].Requests != 2 || report.Months[11].Requests != int64(test.requests-2) ||
+			report.Months[0].Requests != 2 || report.Months[11].Requests != 0 ||
 			report.TopModels[0].Alias != "alpha" {
 			t.Fatalf("incorrect local calendar or model ranking: %+v", report)
 		}

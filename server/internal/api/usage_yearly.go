@@ -54,7 +54,7 @@ const yearlyUsageWarmupDelay = time.Minute
 type yearlyUsageKey struct {
 	year      int
 	timezone  string
-	accountID string // empty for the station-wide report
+	accountID string
 }
 
 type yearlyUsageEntry struct {
@@ -102,11 +102,8 @@ func (a *App) warmYearlyUsage(now time.Time) error {
 			warmErr = err
 		}
 	}
-	if _, err := a.cachedYearlyUsage(year, "", now, loc); err != nil {
-		warmErr = err
-	}
 	if warmErr == nil {
-		log.Printf("[Usage] warmed %d account reports and the station report for %d", len(ids), year)
+		log.Printf("[Usage] warmed %d account reports for %d", len(ids), year)
 	}
 	return warmErr
 }
@@ -134,11 +131,7 @@ func (a *App) usageYearly(c *httpx.Ctx) (any, error) {
 		}
 		year = int(value)
 	}
-	accountID := ""
-	if account.IsAdmin == 0 {
-		accountID = account.ID
-	}
-	report, err := a.cachedYearlyUsage(year, accountID, now, loc)
+	report, err := a.cachedYearlyUsage(year, account.ID, now, loc)
 	if err != nil {
 		return nil, err
 	}
