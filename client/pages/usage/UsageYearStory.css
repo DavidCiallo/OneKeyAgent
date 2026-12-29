@@ -256,9 +256,11 @@
     overflow-wrap: anywhere;
     text-transform: capitalize;
 }
-.usage-year-model-figure { animation: usage-year-appear 650ms 130ms var(--year-ease) both; }
+.usage-year-model-figure { min-width: 0; animation: usage-year-appear 650ms 130ms var(--year-ease) both; }
 .usage-year-treemap {
     display: grid;
+    width: 100%;
+    min-width: 0;
     aspect-ratio: 3.2;
     min-height: 166px;
     background: #eef0fb;
@@ -407,6 +409,7 @@
     .usage-year-number { font-size: clamp(57px, 16vw, 92px); }
     .usage-year-breakdown, .usage-year-estimate { margin-top: 10px !important; }
     .usage-year-model-heading { align-items: start; flex-direction: column; margin-bottom: 14px; }
+    .usage-year-treemap { height: clamp(205px, 55vw, 220px); aspect-ratio: auto; }
     .usage-year-footer { flex-wrap: wrap; gap: 7px; }
     .usage-year-controls { margin-left: auto; }
     .usage-year[data-step="4"] .usage-year-stage { padding-block: 14px; }
