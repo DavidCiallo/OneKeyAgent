@@ -172,20 +172,22 @@
     letter-spacing: .08em;
     text-transform: uppercase;
 }
+/* Phones get a compact ~100px strip: kicker, one-line heading and the call to
+   action. The ticket card and the description are dropped — the recap page
+   carries the detail, and the link's aria-label still reads the numbers. */
 @media (max-width: 560px) {
     .profile-year-banner {
         grid-template-columns: minmax(0, 1fr);
-        padding: 23px 22px 0;
+        min-height: 0;
+        padding: 15px 18px;
+        border-radius: 18px;
     }
     .profile-year-banner-copy { padding-right: 0; }
-    .profile-year-banner h2 { font-size: 42px; }
-    .profile-year-banner-action { margin-top: 19px; }
-    .profile-year-pass {
-        min-height: 178px;
-        margin: 24px 2px 25px;
-        transform: rotate(.7deg);
-    }
-    .profile-year-pass-year { font-size: 78px; }
+    .profile-year-banner h2 { margin: 6px 0 0; font-size: 22px; }
+    .profile-year-banner h2 span { display: inline; }
+    .profile-year-banner p { display: none; }
+    .profile-year-banner-action { margin-top: 9px; padding: 7px 11px; font-size: 11px; }
+    .profile-year-pass { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .profile-year-pass { transform: none; }
