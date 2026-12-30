@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiPause, FiPlay, FiRotateCcw } from "react-icons/fi";
 import type { YearlyUsageReport } from "../../../shared/modules/usage/usage.interface";
@@ -216,6 +216,14 @@ function UsageModels({ report }: { report: YearlyUsageReport }) {
 }
 
 function UsageActivity({ report, onInspect }: { report: YearlyUsageReport; onInspect: () => void }) {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    // The heatmap is wider than a phone screen. Open it on the most recent
+    // weeks — the part a reader cares about first — instead of January. On a
+    // wide viewport the grid fits and this is a no-op.
+    useLayoutEffect(() => {
+        const el = scrollRef.current;
+        if (el) el.scrollLeft = el.scrollWidth;
+    }, []);
     const daily = new Map(report.days.map((day) => [day.date, day.requests]));
     const peak = report.days.reduce<(typeof report.days)[number] | undefined>(
         (busiest, day) => !busiest || day.requests > busiest.requests ? day : busiest, undefined,
@@ -239,7 +247,7 @@ function UsageActivity({ report, onInspect }: { report: YearlyUsageReport; onIns
             </div>
             <figure className="usage-year-chart">
                 <figcaption>{copy.heatmap}</figcaption>
-                <div className="usage-year-calendar-scroll" tabIndex={0} data-year-interactive aria-label={copy.heatmap} onFocus={onInspect}>
+                <div ref={scrollRef} className="usage-year-calendar-scroll" tabIndex={0} data-year-interactive aria-label={copy.heatmap} onFocus={onInspect}>
                     <div className="usage-year-calendar" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(7px, 1fr))` }}>
                         {report.months.map((_, index) => {
                             const day = (Date.UTC(report.year, index, 1) - start) / dayMs;
