@@ -7,7 +7,6 @@ import AccountInfoCard from "./components/AccountInfoCard";
 import ApiKeyCard from "./components/ApiKeyCard";
 import ModelsCard from "./components/ModelsCard";
 import RegenerateModal from "./components/RegenerateModal";
-import UsageYearBanner from "./components/UsageYearBanner";
 import { useDisclosure } from "@heroui/react";
 
 export default function ProfilePage() {
@@ -84,7 +83,6 @@ export default function ProfilePage() {
             <Header name={menuLocale.Profile} />
             <div className="flex-1 overflow-y-auto p-6">
                 <div className="max-w-2xl mx-auto space-y-6">
-                    <UsageYearBanner />
                     <AccountInfoCard account={account} weeklyUsage={weeklyUsage} balance={balance} />
                     <ApiKeyCard
                         api_key={account.api_key}
