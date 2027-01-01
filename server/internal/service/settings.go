@@ -320,17 +320,16 @@ func CompleteRegistration(s *Settings, db *sql.DB, token string) (*store.Account
 	}); err != nil {
 		return nil, "", err
 	}
-	// Registration bonus: ¥7 via a redeemed card record (same bookkeeping as TS),
-	// the equivalent of the $1 default before the switch to CNY.
+	// Registration bonus: ¥2 via a redeemed card record (same bookkeeping as TS).
 	now := store.Now()
 	if _, err := store.GenericInsert(db, "gift_card", map[string]any{
 		"code": fmt.Sprintf("register_%s_%d", id, now),
-		"token_amount": 7.0, "status": "redeemed",
+		"token_amount": 2.0, "status": "redeemed",
 		"redeemed_by": id, "redeemed_at": now,
 	}); err != nil {
 		return nil, "", err
 	}
-	if err := store.AccountAddBalance(db, id, 7.0); err != nil {
+	if err := store.AccountAddBalance(db, id, 2.0); err != nil {
 		return nil, "", err
 	}
 	account, err := store.AccountFindOne(db, id)
@@ -370,8 +369,10 @@ func ClaimDailyBonus(s *Settings, db *sql.DB, accountID string) (float64, error)
 		}
 		manualTotal += c.TokenAmount
 	}
-	// ¥0.7 base, the equivalent of the $0.1 it was before the switch to CNY.
-	amount := 0.7
+	// ¥0.2 is the cap. Every day the bonus is the cap times a random ratio, so
+	// it varies day to day and never exceeds the cap. Accounts that already hold
+	// a lot of manual credit get a smaller ratio (anti-abuse).
+	amount := 0.2
 	if manualTotal > 0 && account.Balance > 0 {
 		ratio := manualTotal / account.Balance
 		if ratio > 0.15 {
@@ -379,8 +380,10 @@ func ClaimDailyBonus(s *Settings, db *sql.DB, accountID string) (float64, error)
 		} else {
 			amount *= 0.85 + rand.Float64()*0.1
 		}
-		amount = float64(int64(amount*100+0.5)) / 100
+	} else {
+		amount *= 0.85 + rand.Float64()*0.1
 	}
+	amount = float64(int64(amount*100+0.5)) / 100
 	if _, err := store.GenericInsert(db, "gift_card", map[string]any{
 		"code": fmt.Sprintf("daily_%s_%d", accountID, now),
 		"token_amount": amount, "status": "redeemed",
